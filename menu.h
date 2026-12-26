@@ -3,24 +3,32 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 #include <string>
-#include <optional>
 
 class Menu
 {
 private:
-    std::optional<sf::Font> font;
+    const sf::Font& font;
 
+    std::string title;
     std::vector<std::string> items;
 
     int selectedIndex = 0;
 
-public:
-    Menu();
+    sf::Text makeItem(std::size_t index) const;
 
-    void draw(sf::RenderWindow& window);
+public:
+    Menu(const sf::Font& font, std::string title, std::vector<std::string> items = {});
+
+    void setItems(std::vector<std::string> newItems);
+
+    void draw(sf::RenderWindow& window) const;
 
     void moveUp();
     void moveDown();
+    void select(int index);
+
+    // Номер пункта под точкой или -1
+    int itemAt(sf::Vector2f point) const;
 
     int getSelectedIndex() const;
 };

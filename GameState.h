@@ -3,8 +3,9 @@
 enum class GameState
 {
     MainMenu,
-    Playing,
+    Dialogue, // сцена визуальной новеллы
+    Map,      // прогулка по кампусу
     Settings,
     About,
-    Exit
+    Ending
 };

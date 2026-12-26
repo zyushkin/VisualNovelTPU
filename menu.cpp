@@ -1,45 +1,37 @@
 #include "menu.h"
 
-#include <iostream>
+#include "ui.h"
 
-Menu::Menu()
+Menu::Menu(const sf::Font& font, std::string title, std::vector<std::string> items)
+    : font(font), title(std::move(title)), items(std::move(items))
 {
-    try
-    {
-        font.emplace("assets/fonts/arial.ttf");
-    }
-    catch (const std::exception&)
-    {
-        std::cout << "Failed to load font!" << std::endl;
-    }
-
-    items =
-    {
-        "Start Game",
-        "Settings",
-        "About",
-        "Exit"
-    };
 }
 
-void Menu::draw(sf::RenderWindow& window)
+void Menu::setItems(std::vector<std::string> newItems)
 {
-    if (!font)
-        return;
+    items = std::move(newItems);
+    if (selectedIndex >= static_cast<int>(items.size()))
+        selectedIndex = 0;
+}
 
-    sf::Text title(*font, "Anime Girl at TPU", 48);
-    title.setPosition({300.f, 80.f});
-    title.setFillColor(sf::Color::Cyan);
+sf::Text Menu::makeItem(std::size_t index) const
+{
+    sf::Text text(font, fromUtf8(items[index]), 36);
+    centerAt(text, {640.f, 240.f + 70.f * index});
+    return text;
+}
 
-    window.draw(title);
+void Menu::draw(sf::RenderWindow& window) const
+{
+    sf::Text header(font, fromUtf8(title), 48);
+    centerAt(header, {640.f, 110.f});
+    header.setFillColor(sf::Color::Cyan);
 
-    float y = 220.f;
+    window.draw(header);
 
     for (std::size_t i = 0; i < items.size(); ++i)
     {
-        sf::Text text(*font, items[i], 36);
-
-        text.setPosition({470.f, y});
+        sf::Text text = makeItem(i);
 
         if (static_cast<int>(i) == selectedIndex)
             text.setFillColor(sf::Color::Yellow);
@@ -47,8 +39,6 @@ void Menu::draw(sf::RenderWindow& window)
             text.setFillColor(sf::Color::White);
 
         window.draw(text);
-
-        y += 70.f;
     }
 }
 
@@ -62,6 +52,22 @@ void Menu::moveDown()
 {
     if (selectedIndex < static_cast<int>(items.size()) - 1)
         selectedIndex++;
+}
+
+void Menu::select(int index)
+{
+    if (index >= 0 && index < static_cast<int>(items.size()))
+        selectedIndex = index;
+}
+
+int Menu::itemAt(sf::Vector2f point) const
+{
+    for (std::size_t i = 0; i < items.size(); ++i)
+    {
+        if (makeItem(i).getGlobalBounds().contains(point))
+            return static_cast<int>(i);
+    }
+    return -1;
 }
 
 int Menu::getSelectedIndex() const
